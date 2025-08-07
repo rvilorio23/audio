@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Voz TTS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .highlighted-word {
+            color: #2563EB;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-2xl">
+        <h1 class="text-3xl font-bold mb-6 text-gray-800 text-center">Generador de Voz TTS</h1>
+        
+        <!-- Controles de entrada de texto y selección -->
+        <div class="mb-4">
+            <label for="text-input" class="block text-gray-700 font-medium mb-2">Ingresa el texto para convertir a voz:</label>
+            <textarea id="text-input" class="w-full h-40 p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none" placeholder="Escribe tu texto aquí..."></textarea>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:space-x-4 mb-6 space-y-4 md:space-y-0">
+            <div class="flex-1">
+                <label for="voice-select" class="block text-gray-700 font-medium mb-2">Selecciona una voz:</label>
+                <select id="voice-select" class="w-full p-3 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                    <!-- Opciones de voz -->
+                    <option value="Zephyr">Zephyr (Brillante)</option>
+                    <option value="Puck">Puck (Animado)</option>
+                    <option value="Charon">Charon (Informativo)</option>
+                    <option value="Kore">Kore (Firme)</option>
+                    <option value="Fenrir">Fenrir (Emocionado)</option>
+                    <option value="Leda">Leda (Juvenil)</option>
+                    <option value="Orus">Orus (Firme)</option>
+                    <option value="Aoede">Aoede (Fresca)</option>
+                    <option value="Callirrhoe">Callirrhoe (Tranquila)</option>
+                    <option value="Autonoe">Autonoe (Brillante)</option>
+                    <option value="Enceladus">Enceladus (Con aliento)</option>
+                    <option value="Iapetus">Iapetus (Clara)</option>
+                    <option value="Umbriel">Umbriel (Tranquila)</option>
+                    <option value="Algieba">Algieba (Suave)</option>
+                    <option value="Despina">Despina (Suave)</option>
+                    <option value="Erinome">Erinome (Clara)</option>
+                    <option value="Algenib">Algenib (Ronca)</option>
+                    <option value="Rasalgethi">Rasalgethi (Informativa)</option>
+                    <option value="Laomedeia">Laomedeia (Animada)</option>
+                    <option value="Achernar">Achernar (Suave)</option>
+                    <option value="Alnilam">Alnilam (Firme)</option>
+                    <option value="Schedar">Schedar (Uniforme)</option>
+                    <option value="Gacrux">Gacrux (Madura)</option>
+                    <option value="Pulcherrima">Pulcherrima (Directa)</option>
+                    <option value="Achird">Achird (Amigable)</option>
+                    <option value="Zubenelgenubi">Zubenelgenubi (Casual)</option>
+                    <option value="Vindemiatrix">Vindemiatrix (Amable)</option>
+                    <option value="Sadachbia">Sadachbia (Vivaz)</option>
+                    <option value="Sadaltager">Sadaltager (Conocedora)</option>
+                    <option value="Sulafat">Sulafat (Cálida)</option>
+                </select>
+            </div>
+            <div class="flex-1">
+                <label for="language-select" class="block text-gray-700 font-medium mb-2">Idioma (detecta automáticamente):</label>
+                <select id="language-select" class="w-full p-3 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                    <!-- Opciones de idioma -->
+                    <option value="auto">Detección automática</option>
+                    <option value="es-US">Español (Estados Unidos)</option>
+                    <option value="en-US">Inglés (Estados Unidos)</option>
+                    <option value="ar-EG">Árabe (Egipto)</option>
+                    <option value="de-DE">Alemán (Alemania)</option>
+                    <option value="fr-FR">Francés (Francia)</option>
+                    <option value="hi-IN">Hindi (India)</option>
+                    <option value="id-ID">Indonesio (Indonesia)</option>
+                    <option value="it-IT">Italiano (Italia)</option>
+                    <option value="ja-JP">Japonés (Japón)</option>
+                    <option value="ko-KR">Coreano (Corea del Sur)</option>
+                    <option value="pt-BR">Portugués (Brasil)</option>
+                    <option value="ru-RU">Ruso (Rusia)</option>
+                    <option value="nl-NL">Neerlandés (Países Bajos)</option>
+                    <option value="pl-PL">Polaco (Polonia)</option>
+                    <option value="th-TH">Tailandés (Tailandia)</option>
+                    <option value="tr-TR">Turco (Turquía)</option>
+                    <option value="vi-VN">Vietnamita (Vietnam)</option>
+                    <option value="ro-RO">Rumano (Rumania)</option>
+                    <option value="uk-UA">Ucraniano (Ucrania)</option>
+                    <option value="bn-BD">Bengalí (Bangladés)</option>
+                    <option value="en-IN">Inglés (India)</option>
+                    <option value="mr-IN">Maratí (India)</option>
+                    <option value="ta-IN">Tamil (India)</option>
+                    <option value="te-IN">Telugu (India)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Controles de audio -->
+        <div class="flex items-center space-x-4 mb-4">
+            <button id="generate-btn" class="flex-1 bg-blue-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-blue-700 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-400">
+                Generar y Reproducir
+            </button>
+            <button id="stop-btn" class="flex-1 bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-red-700 transition-all focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:bg-gray-400" disabled>
+                Detener
+            </button>
+            <button id="download-btn" class="flex-1 bg-green-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-green-700 transition-all focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-gray-400" disabled>
+                Descargar ZIP
+            </button>
+        </div>
+        
+        <!-- Área de subtítulos y mensajes -->
+        <div id="subtitle-display" class="mt-4 p-4 min-h-[5rem] bg-gray-200 rounded-xl text-gray-800 text-lg font-semibold text-center hidden flex-wrap gap-x-1 justify-center items-center"></div>
+        <div id="status-message" class="text-center mt-4 text-gray-600 font-medium hidden"></div>
+        <div id="error-message" class="text-center mt-4 text-red-600 font-medium hidden"></div>
+    </div>
+
+    <script>
+        // Función para convertir datos PCM a un archivo WAV
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // PCM 16-bit
+            const buffer = new ArrayBuffer(44 + pcmData.byteLength);
+            const view = new DataView(buffer);
+
+            // Cabecera RIFF
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcmData.byteLength, true);
+            writeString(view, 8, 'WAVE');
+
+            // Formato (fmt) sub-chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // Formato de audio (1 = PCM)
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * numChannels * bytesPerSample, true); // Byte rate
+            view.setUint16(32, numChannels * bytesPerSample, true); // Block align
+            view.setUint16(34, 16, true); // Bits por muestra
+
+            // Sub-chunk de datos
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcmData.byteLength, true);
+
+            // Escribir los datos PCM
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(44 + i * 2, pcmData[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // Función para convertir base64 a ArrayBuffer
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generate-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const textInput = document.getElementById('text-input');
+            const voiceSelect = document.getElementById('voice-select');
+            const languageSelect = document.getElementById('language-select');
+            const subtitleDisplay = document.getElementById('subtitle-display');
+            const statusMessage = document.getElementById('status-message');
+            const errorMessage = document.getElementById('error-message');
+
+            let audioPlayer = null;
+            let audioBlob = null;
+            let subtitleInterval = null;
+            let subtitleData = null; // Almacenará el contenido del archivo .srt
+
+            // Función para formatear el tiempo en HH:MM:SS,mmm
+            function formatTime(milliseconds) {
+                const totalSeconds = Math.floor(milliseconds / 1000);
+                const ms = milliseconds % 1000;
+                const seconds = totalSeconds % 60;
+                const minutes = Math.floor(totalSeconds / 60) % 60;
+                const hours = Math.floor(totalSeconds / 3600);
+                
+                return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+            }
+
+            // Función para crear el contenido del archivo SRT
+            function createSrtContent(words, totalDuration) {
+                let srtContent = '';
+                const wordDuration = (totalDuration * 1000) / words.length;
+                let startTime = 0;
+
+                for (let i = 0; i < words.length; i++) {
+                    const endTime = startTime + wordDuration;
+                    srtContent += `${i + 1}\n`;
+                    srtContent += `${formatTime(startTime)} --> ${formatTime(endTime)}\n`;
+                    srtContent += `${words[i]}\n\n`;
+                    startTime = endTime;
+                }
+                return srtContent;
+            }
+
+            // Función para mostrar mensajes de estado
+            function showStatus(message, isError = false) {
+                if (isError) {
+                    errorMessage.textContent = message;
+                    errorMessage.classList.remove('hidden');
+                    statusMessage.classList.add('hidden');
+                } else {
+                    statusMessage.textContent = message;
+                    statusMessage.classList.remove('hidden');
+                    errorMessage.classList.add('hidden');
+                }
+            }
+
+            // Función para detener la reproducción y los subtítulos
+            function stopPlayback() {
+                if (audioPlayer) {
+                    audioPlayer.pause();
+                    audioPlayer.currentTime = 0;
+                }
+                if (subtitleInterval) {
+                    clearInterval(subtitleInterval);
+                    subtitleInterval = null;
+                }
+                // Limpiar y ocultar el área de subtítulos
+                subtitleDisplay.innerHTML = '';
+                subtitleDisplay.classList.add('hidden');
+                // Habilitamos/deshabilitamos botones
+                generateBtn.disabled = false;
+                stopBtn.disabled = true;
+                showStatus('Reproducción detenida.');
+            }
+
+            // Manejador de eventos para el botón de generación
+            generateBtn.addEventListener('click', async () => {
+                const text = textInput.value.trim();
+                const selectedVoice = voiceSelect.value;
+                const selectedLanguage = languageSelect.value;
+                
+                if (text.length === 0) {
+                    showStatus('Por favor, introduce algún texto.', true);
+                    return;
+                }
+
+                generateBtn.disabled = true;
+                stopBtn.disabled = false;
+                downloadBtn.disabled = true;
+                stopPlayback(); // Limpiar cualquier estado anterior
+                showStatus('Generando audio...');
+
+                const maxRetries = 3;
+                let retries = 0;
+                let success = false;
+
+                while (retries < maxRetries && !success) {
+                    try {
+                        let fullText = text;
+                        if (selectedLanguage !== 'auto') {
+                             fullText = `Speak in ${selectedLanguage}: ${text}`;
+                        }
+
+                        const payload = {
+                            contents: [{
+                                parts: [{ text: fullText }]
+                            }],
+                            generationConfig: {
+                                responseModalities: ["AUDIO"],
+                                speechConfig: {
+                                    voiceConfig: {
+                                        prebuiltVoiceConfig: { voiceName: selectedVoice }
+                                    }
+                                }
+                            },
+                            model: "gemini-2.5-flash-preview-tts"
+                        };
+                        const apiKey = "AIzaSyBkmF6R-5CRHWCrdO0IdZjTCStvfNBv-1U";
+                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        let result;
+                        if (response.ok) {
+                            // Corrección: Leer la respuesta como texto primero para evitar errores con cuerpos de respuesta vacíos.
+                            const responseText = await response.text();
+                            if (responseText) {
+                                result = JSON.parse(responseText);
+                            } else {
+                                throw new Error('La respuesta de la API estaba vacía.');
+                            }
+                        } else {
+                            const errorText = await response.text();
+                            throw new Error(`Error de la API (${response.status}): ${errorText}`);
+                        }
+                        
+                        const part = result?.candidates?.[0]?.content?.parts?.[0];
+                        const audioData = part?.inlineData?.data;
+                        const mimeType = part?.inlineData?.mimeType;
+
+                        if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                            const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                            if (!sampleRateMatch) {
+                                throw new Error('No se pudo encontrar la frecuencia de muestreo en el tipo MIME del audio.');
+                            }
+                            const sampleRate = parseInt(sampleRateMatch[1], 10);
+
+                            const pcmData = base64ToArrayBuffer(audioData);
+                            const pcm16 = new Int16Array(pcmData);
+                            audioBlob = pcmToWav(pcm16, sampleRate); // Guardamos el blob del audio
+                            
+                            const audioUrl = URL.createObjectURL(audioBlob);
+                            audioPlayer = new Audio(audioUrl);
+                            
+                            // Lógica de subtítulos: preparamos los <span> vacíos
+                            const words = text.split(/\s+/).filter(word => word.length > 0);
+                            subtitleDisplay.innerHTML = words.map(() => `<span class="opacity-0"></span>`).join(' ');
+                            subtitleDisplay.classList.remove('hidden');
+
+                            audioPlayer.play();
+                            showStatus('¡Reproduciendo audio!');
+                            success = true;
+
+                            let currentWordIndex = 0;
+                            const wordSpans = subtitleDisplay.querySelectorAll('span');
+                            
+                            // El evento 'loadedmetadata' se dispara cuando el audio está listo para usarse
+                            audioPlayer.addEventListener('loadedmetadata', () => {
+                                const wordDuration = (audioPlayer.duration * 1000) / words.length;
+                                subtitleData = createSrtContent(words, audioPlayer.duration); // Generamos el contenido SRT
+
+                                // Limpiamos cualquier intervalo anterior para evitar duplicados
+                                if (subtitleInterval) clearInterval(subtitleInterval);
+
+                                subtitleInterval = setInterval(() => {
+                                    if (currentWordIndex < words.length) {
+                                        // Mostramos la palabra actual y la resaltamos
+                                        wordSpans[currentWordIndex].textContent = words[currentWordIndex];
+                                        wordSpans[currentWordIndex].classList.remove('opacity-0');
+                                        wordSpans[currentWordIndex].classList.add('highlighted-word');
+                                        
+                                        // Quitamos el resaltado de la palabra anterior
+                                        if (currentWordIndex > 0) {
+                                            wordSpans[currentWordIndex - 1].classList.remove('highlighted-word');
+                                        }
+                                        currentWordIndex++;
+                                    } else {
+                                        // Detenemos el intervalo cuando terminan las palabras
+                                        clearInterval(subtitleInterval);
+                                    }
+                                }, wordDuration);
+                            });
+
+                            downloadBtn.disabled = false;
+
+                            audioPlayer.onended = () => {
+                                stopPlayback();
+                                showStatus('Reproducción finalizada.');
+                                downloadBtn.disabled = false; // El botón de descarga sigue habilitado
+                            };
+                        } else {
+                            throw new Error('La respuesta de la API no contiene datos de audio válidos.');
+                        }
+                    } catch (error) {
+                        retries++;
+                        console.error(`Intento ${retries}: Error al generar audio:`, error);
+                        if (retries < maxRetries) {
+                            await new Promise(resolve => setTimeout(resolve, Math.pow(2, retries) * 1000));
+                        } else {
+                            showStatus(`Error al generar audio después de ${maxRetries} intentos: ${error.message}`, true);
+                        }
+                    }
+                }
+
+                if (!success) {
+                    generateBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    downloadBtn.disabled = true;
+                }
+            });
+
+            // Manejador de eventos para el botón de detener
+            stopBtn.addEventListener('click', stopPlayback);
+
+            // Manejador de eventos para el botón de descarga
+            downloadBtn.addEventListener('click', async () => {
+                if (audioBlob && subtitleData) {
+                    showStatus('Creando archivo ZIP...');
+                    const zip = new JSZip();
+                    const audioFilename = `audio_${Date.now()}.wav`;
+                    const subtitleFilename = `subtitulos_${Date.now()}.srt`;
+
+                    zip.file(audioFilename, audioBlob);
+                    zip.file(subtitleFilename, subtitleData);
+
+                    const content = await zip.generateAsync({ type: 'blob' });
+                    
+                    const downloadUrl = URL.createObjectURL(content);
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `audio_con_subtitulos.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(downloadUrl);
+                    
+                    showStatus('Archivo ZIP descargado con éxito.');
+                } else {
+                    showStatus('No hay audio o subtítulos para descargar.', true);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
